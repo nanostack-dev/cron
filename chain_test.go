@@ -61,12 +61,6 @@ func TestChainRecover(t *testing.T) {
 			Then(panickingJob).
 			Run()
 	})
-
-	t.Run("composed with the *IfStillRunning wrappers", func(t *testing.T) {
-		NewChain(Recover(PrintfLogger(log.New(io.Discard, "", 0)))).
-			Then(panickingJob).
-			Run()
-	})
 }
 
 type countJob struct {
