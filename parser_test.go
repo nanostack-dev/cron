@@ -125,6 +125,9 @@ func TestParseScheduleErrors(t *testing.T) {
 		{"@unrecognized", "unrecognized descriptor"},
 		{"* * * *", "expected 5 to 6 fields"},
 		{"", "empty spec string"},
+		{"TZ=UTC", "no schedule after the time zone"},
+		{"CRON_TZ=UTC", "no schedule after the time zone"},
+		{"0 , * * * *", "empty field"},
 	}
 	for _, c := range tests {
 		actual, err := secondParser.Parse(c.expr)
@@ -267,6 +270,15 @@ func TestNormalizeFields(t *testing.T) {
 	}
 }
 
+func TestNewParserRefusesTwoOptionals(t *testing.T) {
+	defer func() {
+		if recover() == nil {
+			t.Error("expected a panic for two optional fields")
+		}
+	}()
+	NewParser(SecondOptional | Minute | Hour | Dom | Month | DowOptional)
+}
+
 func TestNormalizeFields_Errors(t *testing.T) {
 	tests := []struct {
 		name    string
@@ -274,12 +286,6 @@ func TestNormalizeFields_Errors(t *testing.T) {
 		options ParseOption
 		err     string
 	}{
-		{
-			"TwoOptionals",
-			[]string{"0", "5", "*", "*", "*", "*"},
-			SecondOptional | Minute | Hour | Dom | Month | DowOptional,
-			"",
-		},
 		{
 			"TooManyFields",
 			[]string{"0", "5", "*", "*"},

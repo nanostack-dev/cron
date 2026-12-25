@@ -94,6 +94,9 @@ func (p Parser) Parse(spec string) (Schedule, error) {
 	if strings.HasPrefix(spec, "TZ=") || strings.HasPrefix(spec, "CRON_TZ=") {
 		var err error
 		i := strings.Index(spec, " ")
+		if i < 0 {
+			return nil, fmt.Errorf("no schedule after the time zone: %s", spec)
+		}
 		eq := strings.Index(spec, "=")
 		if loc, err = time.LoadLocation(spec[eq+1 : i]); err != nil {
 			return nil, fmt.Errorf("provided bad location %s: %w", spec[eq+1:i], err)
@@ -167,9 +170,6 @@ func normalizeFields(fields []string, options ParseOption) ([]string, error) {
 		options |= Dow
 		optionals++
 	}
-	if optionals > 1 {
-		return nil, fmt.Errorf("multiple optionals may not be configured")
-	}
 
 	// Figure out how many fields we need
 	max := 0
@@ -195,8 +195,6 @@ func normalizeFields(fields []string, options ParseOption) ([]string, error) {
 			fields = append(fields, defaults[5]) // TODO: improve access to default
 		case options&SecondOptional > 0:
 			fields = append([]string{defaults[0]}, fields...)
-		default:
-			return nil, fmt.Errorf("unknown optional field")
 		}
 	}
 
@@ -235,6 +233,9 @@ func ParseStandard(standardSpec string) (Schedule, error) {
 func getField(field string, r bounds) (uint64, error) {
 	var bits uint64
 	ranges := strings.FieldsFunc(field, func(r rune) bool { return r == ',' })
+	if len(ranges) == 0 {
+		return 0, fmt.Errorf("empty field: %s", field)
+	}
 	for _, expr := range ranges {
 		bit, err := getRange(expr, r)
 		if err != nil {
