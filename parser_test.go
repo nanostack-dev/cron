@@ -125,6 +125,9 @@ func TestParseScheduleErrors(t *testing.T) {
 		{"@unrecognized", "unrecognized descriptor"},
 		{"* * * *", "expected 5 to 6 fields"},
 		{"", "empty spec string"},
+		{"TZ=UTC", "no schedule after the time zone"},
+		{"CRON_TZ=UTC", "no schedule after the time zone"},
+		{"0 , * * * *", "empty field"},
 	}
 	for _, c := range tests {
 		actual, err := secondParser.Parse(c.expr)
